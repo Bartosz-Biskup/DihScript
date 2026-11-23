@@ -23,9 +23,12 @@ from services.exceptions import (
 def _handler(status_code: int, default_detail: str):
     def handle(request: Request, exc: Exception) -> JSONResponse:
         if status_code >= 500:
-            return JSONResponse(status_code=status_code, content={"detail": default_detail})
+            exception_detail: str = default_detail
+        else:
+            exception_detail: str = str(exc) or default_detail
 
-        return JSONResponse(status_code=status_code, content={"detail": str(exc) or default_detail})
+        request.state.error_detail = str(exc) or default_detail
+        return JSONResponse(status_code=status_code, content={"detail": exception_detail})
 
     return handle
 
